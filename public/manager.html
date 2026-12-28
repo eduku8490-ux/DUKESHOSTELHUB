@@ -36,10 +36,11 @@
         formData.append('file', files[i]);
         formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
 
-        const uploadRes = await fetch(
-          `https://cloudinary.com{CLOUDINARY_CLOUD_NAME}/image/upload`,
+                const uploadRes = await fetch(
+          'https://cloudinary.com',
           { method: 'POST', body: formData }
         );
+        
 
         if (!uploadRes.ok) {
           throw new Error('Photo upload failed');
