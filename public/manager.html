@@ -1,306 +1,132 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Manager & Admin Portal | DukesHostelHub</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics-compat.js"></script>
-  <style>
-    body { background-color: #0B0914; color: #F8FAFC; font-family: system-ui, -apple-system, sans-serif; }
-    .card-bg { background-color: #151226; border: 1px solid #262142; }
-    .brand-grad { background: linear-gradient(135deg, #7C3AED 0%, #A855F7 100%); }
-    .input-dark { background-color: #1D1936; border: 1px solid #2E2854; color: #F8FAFC; }
-  </style>
-</head>
-<body class="min-h-screen pb-16">
+<script>
+  const CLOUDINARY_CLOUD_NAME = 'benu9vwq';
+  const CLOUDINARY_UPLOAD_PRESET = 'dukes_hostel';
 
-  <header class="bg-[#0B0914] border-b border-[#262142] px-4 py-3">
-    <div class="max-w-2xl mx-auto flex items-center justify-between">
-      <a href="/" class="flex items-center gap-2">
-        <div class="brand-grad w-8 h-8 rounded-xl flex items-center justify-center font-bold text-white">DH</div>
-        <span class="font-bold text-sm">← Back to Student Hub</span>
-      </a>
-      <button onclick="toggleTab('admin')" class="text-xs px-3 py-1.5 rounded-full bg-[#1D1936] border border-[#2E2854] text-slate-300">
-        Admin Approval
-      </button>
-    </div>
-  </header>
+  function toggleTab(tab) {
+    document.getElementById('managerSection').classList.toggle('hidden', tab === 'admin');
+    document.getElementById('adminSection').classList.toggle('hidden', tab !== 'admin');
+  }
 
-  <main class="max-w-2xl mx-auto px-4 pt-6 space-y-6">
-    <!-- Manager Submission Form -->
-    <section id="managerSection" class="card-bg rounded-2xl p-6 space-y-4">
-      <div>
-        <span class="text-[11px] font-bold uppercase text-emerald-400">Free Express Onboarding</span>
-        <h1 class="text-2xl font-extrabold mt-0.5">List Your Hostel</h1>
-        <p class="text-xs text-slate-400 mt-1">Submit real room photos and details in 2 minutes. Our team verifies your contact before publishing to protect students from scammers.</p>
-      </div>
+  function togglePill(btn) {
+    btn.classList.toggle('bg-emerald-900');
+    btn.classList.toggle('border-emerald-500');
+    btn.classList.toggle('selected');
+  }
 
-      <div class="space-y-3">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Your Full Name *</label>
-            <input id="managerName" type="text" placeholder="e.g., Mr. Abdulai Mensah" class="w-full input-dark rounded-xl px-3.5 py-2.5 text-sm outline-none" />
-          </div>
-          <div>
-            <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Your Role</label>
-            <select id="managerRole" class="w-full input-dark rounded-xl px-3.5 py-2.5 text-sm outline-none">
-              <option value="Hostel Owner">Hostel Owner</option>
-              <option value="Caretaker">Caretaker</option>
-              <option value="Authorized Manager">Authorized Manager</option>
-            </select>
-          </div>
-        </div>
+  async function submitListing() {
+    const btn = document.getElementById('submitBtn');
+    const files = document.getElementById('photoFiles').files;
+    const managerName = document.getElementById('managerName').value.trim();
+    const whatsapp = document.getElementById('whatsapp').value.trim();
+    const name = document.getElementById('hostelName').value.trim();
+    const price = Number(document.getElementById('price').value);
 
-        <div>
-          <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Caretaker WhatsApp Number * (Kept Private)</label>
-          <input id="whatsapp" type="tel" placeholder="e.g., 0599584095" class="w-full input-dark rounded-xl px-3.5 py-2.5 text-sm outline-none" />
-        </div>
-
-        <div>
-          <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Hostel Name * (Short Name Only)</label>
-          <input id="hostelName" type="text" maxlength="50" placeholder="e.g., Maridon Residence" class="w-full input-dark rounded-xl px-3.5 py-2.5 text-sm outline-none" />
-        </div>
-
-        <div>
-          <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Nearest Campus *</label>
-          <select id="campus" class="w-full input-dark rounded-xl px-3.5 py-2.5 text-sm outline-none">
-            <optgroup label="Universities & Technical Universities">
-              <option value="SDD-UBIDS - Wa">SDD-UBIDS - Wa</option>
-              <option value="UDS - Tamale Campus">UDS - Tamale Campus</option>
-              <option value="UDS - Nyankpala Campus">UDS - Nyankpala Campus</option>
-              <option value="CKT-UTAS - Navrongo">CKT-UTAS - Navrongo</option>
-              <option value="Tamale Technical University (TaTU)">Tamale Technical University (TaTU)</option>
-              <option value="Bolgatanga Technical University (BTU)">Bolgatanga Technical University (BTU)</option>
-              <option value="Dr. Hilla Limann Technical University - Wa">Dr. Hilla Limann Technical University - Wa</option>
-            </optgroup>
-            <optgroup label="Nursing & Health Training Colleges">
-              <option value="Wa Nursing Training College">Wa Nursing Training College</option>
-              <option value="Jirapa Nurses Training College">Jirapa Nurses Training College</option>
-              <option value="Lawra Nursing Training College">Lawra Nursing Training College</option>
-              <option value="Nandom Midwifery Training College">Nandom Midwifery Training College</option>
-              <option value="Tamale Nursing & Midwifery Training College">Tamale Nursing & Midwifery Training College</option>
-              <option value="Tamale College of Health Sciences">Tamale College of Health Sciences</option>
-              <option value="Yendi College of Health Sciences">Yendi College of Health Sciences</option>
-              <option value="Kpembe Nursing & Midwifery Training College">Kpembe Nursing & Midwifery Training College</option>
-              <option value="Gushegu Midwifery Training College">Gushegu Midwifery Training College</option>
-              <option value="Bolgatanga Nursing Training College">Bolgatanga Nursing Training College</option>
-              <option value="Bolgatanga Midwifery Training College">Bolgatanga Midwifery Training College</option>
-              <option value="Bawku Nurses Training College">Bawku Nurses Training College</option>
-              <option value="Navrongo Community Health Nurses Training College">Navrongo Community Health Nurses Training College</option>
-              <option value="Zuarungu Nursing Training College">Zuarungu Nursing Training College</option>
-              <option value="Nalerigu College of Nursing & Midwifery">Nalerigu College of Nursing & Midwifery</option>
-              <option value="Damongo Nursing Training College">Damongo Nursing Training College</option>
-              <option value="Bole Nursing Training College">Bole Nursing Training College</option>
-            </optgroup>
-            <optgroup label="Colleges of Education (Teacher Training)">
-              <option value="NJA College of Education - Wa">NJA College of Education - Wa</option>
-              <option value="Tumu College of Education">Tumu College of Education</option>
-              <option value="McCoy College of Education - Nadowli">McCoy College of Education - Nadowli</option>
-              <option value="Tamale College of Education (TACE)">Tamale College of Education (TACE)</option>
-              <option value="Bagabaga College of Education - Tamale">Bagabaga College of Education - Tamale</option>
-              <option value="E.P. College of Education - Bimbilla">E.P. College of Education - Bimbilla</option>
-              <option value="St. Vincent College of Education - Yendi">St. Vincent College of Education - Yendi</option>
-              <option value="Gambaga College of Education">Gambaga College of Education</option>
-              <option value="Gbewaa College of Education - Pusiga">Gbewaa College of Education - Pusiga</option>
-              <option value="St. John Bosco's College of Education - Navrongo">St. John Bosco's College of Education - Navrongo</option>
-            </optgroup>
-          </select>
-        </div>
-
-        <div>
-          <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Location / Landmark</label>
-          <input id="landmark" type="text" placeholder="e.g., Bamahu, 5 mins walk from campus gate" class="w-full input-dark rounded-xl px-3.5 py-2.5 text-sm outline-none" />
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Room Type *</label>
-            <select id="roomStructure" class="w-full input-dark rounded-xl px-3.5 py-2.5 text-sm outline-none">
-              <option value="1-in-a-Room">1-in-a-Room</option>
-              <option value="2-in-a-Room" selected>2-in-a-Room</option>
-              <option value="3-in-a-Room">3-in-a-Room</option>
-              <option value="4-in-a-Room">4-in-a-Room</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Annual Price (GH₵) *</label>
-            <input id="price" type="number" min="100" placeholder="3200" class="w-full input-dark rounded-xl px-3.5 py-2.5 text-sm outline-none" />
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1.5">Tap Amenities Included</label>
-          <div id="amenityPills" class="flex flex-wrap gap-2">
-            <button type="button" onclick="togglePill(this)" class="pill px-3 py-1.5 rounded-full text-xs bg-[#1D1936] border border-[#2E2854]">24/7 Water</button>
-            <button type="button" onclick="togglePill(this)" class="pill px-3 py-1.5 rounded-full text-xs bg-[#1D1936] border border-[#2E2854]">Separate Meter</button>
-            <button type="button" onclick="togglePill(this)" class="pill px-3 py-1.5 rounded-full text-xs bg-[#1D1936] border border-[#2E2854]">Tiled Rooms</button>
-            <button type="button" onclick="togglePill(this)" class="pill px-3 py-1.5 rounded-full text-xs bg-[#1D1936] border border-[#2E2854]">Self-Contained</button>
-            <button type="button" onclick="togglePill(this)" class="pill px-3 py-1.5 rounded-full text-xs bg-[#1D1936] border border-[#2E2854]">Kitchen</button>
-            <button type="button" onclick="togglePill(this)" class="pill px-3 py-1.5 rounded-full text-xs bg-[#1D1936] border border-[#2E2854]">AC</button>
-            <button type="button" onclick="togglePill(this)" class="pill px-3 py-1.5 rounded-full text-xs bg-[#1D1936] border border-[#2E2854]">24/7 Security</button>
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Upload Real Hostel Photos * (Bedroom, Washroom, Exterior)</label>
-          <input id="photoFiles" type="file" accept="image/*" multiple class="w-full input-dark rounded-xl p-2.5 text-xs" />
-        </div>
-
-        <button id="submitBtn" onclick="submitListing()" class="w-full brand-grad py-3.5 rounded-xl font-bold text-sm text-white shadow">
-          Submit Hostel for Verification
-        </button>
-      </div>
-    </section>
-
-    <!-- Hidden Admin Verification Console -->
-    <section id="adminSection" class="hidden card-bg rounded-2xl p-6 space-y-4">
-      <div class="flex items-center justify-between">
-        <h2 class="text-xl font-bold">Admin Verification Queue</h2>
-        <button onclick="toggleTab('manager')" class="text-xs text-purple-300 underline">← Manager Form</button>
-      </div>
-      <div class="flex gap-2">
-        <input id="adminKeyInput" type="password" placeholder="Enter Admin Key" class="flex-1 input-dark rounded-xl px-3.5 py-2.5 text-sm outline-none" />
-        <button onclick="loadAdminListings()" class="brand-grad px-4 py-2.5 rounded-xl text-xs font-bold">Unlock</button>
-      </div>
-      <div id="adminList" class="space-y-3"></div>
-    </section>
-  </main>
-
-  <script>
-    let storage = null;
-
-    async function initFirebase() {
-      try {
-        const res = await fetch('/api/config');
-        const cfg = await res.json();
-        if (cfg.firebaseConfig && !firebase.apps.length) {
-          firebase.initializeApp(cfg.firebaseConfig);
-          try { firebase.analytics(); } catch (e) {}
-          storage = firebase.storage();
-        }
-      } catch (e) {}
-    }
-    initFirebase();
-
-    function toggleTab(tab) {
-      document.getElementById('managerSection').classList.toggle('hidden', tab === 'admin');
-      document.getElementById('adminSection').classList.toggle('hidden', tab !== 'admin');
+    if (!managerName || !whatsapp || !name || price <= 0 || files.length === 0) {
+      alert('Please fill all required fields and select at least 1 real photo.');
+      return;
     }
 
-    function togglePill(btn) {
-      btn.classList.toggle('bg-emerald-900');
-      btn.classList.toggle('border-emerald-500');
-      btn.classList.toggle('selected');
-    }
+    btn.disabled = true;
+    btn.textContent = 'Uploading Photos & Securing Listing...';
 
-    async function submitListing() {
-      const btn = document.getElementById('submitBtn');
-      const files = document.getElementById('photoFiles').files;
-      const managerName = document.getElementById('managerName').value.trim();
-      const whatsapp = document.getElementById('whatsapp').value.trim();
-      const name = document.getElementById('hostelName').value.trim();
-      const price = Number(document.getElementById('price').value);
+    try {
+      const photoUrls = [];
+      for (let i = 0; i < Math.min(files.length, 5); i++) {
+        const formData = new FormData();
+        formData.append('file', files[i]);
+        formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
 
-      if (!managerName || !whatsapp || !name || price <= 0 || files.length === 0) {
-        alert('Please fill all required fields and select at least 1 real photo.');
-        return;
-      }
+        const uploadRes = await fetch(
+          `https://cloudinary.com{CLOUDINARY_CLOUD_NAME}/image/upload`,
+          { method: 'POST', body: formData }
+        );
 
-      if (!storage) {
-        alert('Connection not ready yet. Please refresh the page and try again.');
-        return;
-      }
-
-      btn.disabled = true;
-      btn.textContent = 'Uploading Photos & Securing Listing...';
-
-      try {
-        const photoUrls = [];
-        for (let i = 0; i < Math.min(files.length, 5); i++) {
-          const file = files[i];
-          const ref = storage.ref(`hostel_photos/${Date.now()}_${i}_${file.name}`);
-          await ref.put(file);
-          const url = await ref.getDownloadURL();
-          photoUrls.push(url);
+        if (!uploadRes.ok) {
+          throw new Error('Photo upload failed');
         }
 
-        const amenities = Array.from(document.querySelectorAll('#amenityPills .selected')).map(b => b.textContent);
-
-        const res = await fetch('/api/listings/submit', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            managerName,
-            managerRole: document.getElementById('managerRole').value,
-            whatsapp,
-            name,
-            institution: document.getElementById('campus').value,
-            landmark: document.getElementById('landmark').value,
-            roomStructure: document.getElementById('roomStructure').value,
-            price,
-            amenities,
-            photos: photoUrls
-          })
-        });
-
-        const data = await res.json();
-        if (data.success) {
-          alert('Submitted! Our verification team will call your WhatsApp to approve and publish your hostel.');
-          location.href = '/';
-        } else {
-          alert(data.error || 'Error submitting listing.');
-        }
-      } catch (e) {
-        alert('Unable to upload photos right now. Please try again.');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Submit Hostel for Verification';
+        const uploadData = await uploadRes.json();
+        photoUrls.push(uploadData.secure_url);
       }
-    }
 
-    async function loadAdminListings() {
-      const key = document.getElementById('adminKeyInput').value.trim();
-      const box = document.getElementById('adminList');
-      try {
-        const res = await fetch('/api/admin/listings', { headers: { 'x-admin-key': key } });
-        if (!res.ok) {
-          alert('Invalid Admin Key');
-          return;
-        }
-        const data = await res.json();
-        box.innerHTML = data.listings.map(item => `
-          <div class="p-4 rounded-xl bg-[#1D1936] border border-[#2E2854] space-y-2">
-            <div class="flex justify-between items-start">
-              <div>
-                <span class="text-[11px] font-bold uppercase ${item.status === 'verified' ? 'text-emerald-400' : 'text-amber-400'}">${item.status}</span>
-                <h3 class="font-bold text-base">${item.name} — GH₵ ${item.price}</h3>
-                <p class="text-xs text-slate-400">${item.institution}</p>
-                <p class="text-xs text-purple-300 mt-1">Manager: ${item.managerName} (${item.whatsapp})</p>
-              </div>
-            </div>
-            <div class="flex gap-2 pt-2">
-              <button onclick="setStatus('${item.id}', 'verified')" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-xs font-bold text-white">Approve & Publish</button>
-              <button onclick="setStatus('${item.id}', 'rejected')" class="px-3 py-1.5 rounded-lg bg-red-900/70 text-xs font-bold text-red-200">Hide / Reject</button>
-            </div>
-          </div>
-        `).join('');
-      } catch (e) {
-        alert('Unable to load admin listings.');
-      }
-    }
+      const amenities = Array.from(
+        document.querySelectorAll('#amenityPills .selected')
+      ).map(el => el.textContent.trim());
 
-    async function setStatus(hostelId, status) {
-      const key = document.getElementById('adminKeyInput').value.trim();
-      await fetch('/api/admin/approve', {
+      const res = await fetch('/api/listings/submit', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-admin-key': key },
-        body: JSON.stringify({ hostelId, status })
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          managerName,
+          managerRole: document.getElementById('managerRole').value,
+          whatsapp,
+          name,
+          institution: document.getElementById('campus').value,
+          landmark: document.getElementById('landmark').value,
+          roomStructure: document.getElementById('roomStructure').value,
+          price,
+          amenities,
+          photos: photoUrls
+        })
       });
-      loadAdminListings();
+
+      const data = await res.json();
+      if (data.success) {
+        alert('Submitted! Our verification team will call your WhatsApp to approve and publish your hostel.');
+        location.href = '/';
+      } else {
+        alert(data.error || 'Error submitting listing.');
+      }
+    } catch (e) {
+      console.error(e);
+      alert('Unable to upload photos right now. Please try again.');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Submit Hostel for Verification';
     }
-  </script>
-</body>
-</html>
+  }
+
+  async function loadAdminListings() {
+    const key = document.getElementById('adminKeyInput').value.trim();
+    const box = document.getElementById('adminList');
+    try {
+      const res = await fetch('/api/admin/listings', {
+        headers: { 'x-admin-key': key }
+      });
+      if (!res.ok) {
+        alert('Invalid Admin Key');
+        return;
+      }
+      const data = await res.json();
+      box.innerHTML = data.listings.map(item => `
+        <div class="p-4 rounded-xl bg-[#1D1936] border border-[#2E2854] space-y-2">
+          <div class="flex justify-between items-start">
+            <div>
+              <span class="text-[11px] font-bold uppercase ${item.status === 'verified' ? 'text-emerald-400' : 'text-amber-400'}">${item.status}</span>
+              <h3 class="font-bold text-base">${item.name} — GH₵ ${item.price}</h3>
+              <p class="text-xs text-slate-400">${item.institution}</p>
+              <p class="text-xs text-purple-300 mt-1">Manager: ${item.managerName} (${item.whatsapp})</p>
+            </div>
+          </div>
+          <div class="flex gap-2 pt-2">
+            <button onclick="setStatus('${item.id}', 'verified')" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-xs font-bold">Verify & Publish</button>
+            <button onclick="setStatus('${item.id}', 'rejected')" class="px-3 py-1.5 rounded-lg bg-rose-600 text-xs font-bold">Reject</button>
+          </div>
+        </div>
+      `).join('');
+    } catch (e) {
+      alert('Unable to load admin listings.');
+    }
+  }
+
+  async function setStatus(hostelId, status) {
+    const key = document.getElementById('adminKeyInput').value.trim();
+    await fetch('/api/admin/approve', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-admin-key': key },
+      body: JSON.stringify({ hostelId, status })
+    });
+    loadAdminListings();
+  }
+          </script>
+          
