@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DUKESHOSTELHUB | Verified Student Housing</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://js.paystack.co/v1/inline.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics-compat.js"></script>
+  <style>
+    body { background-color: #0B0914; color: #F8FAFC; font-family: system-ui, -apple-system, sans-serif; }
+    .card-bg { background-color: #151226; border: 1px solid #262142; }
+    .brand-grad { background: linear-gradient(135deg, #7C3AED 0%, #A855F7 100%); }
+    .input-dark { background-color: #1D1936; border: 1px solid #2E2854; color: #F8FAFC; }
+  </style>
+</head>
+<body class="min-h-screen pb-24">
+
+  <!-- Sticky Header -->
+  <header class="sticky top-0 z-30 bg-[#0B0914]/95 backdrop-blur border-b border-[#262142] px-4 py-3">
+    <div class="max-w-3xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="brand-grad w-9 h-9 rounded-xl flex items-center justify-center font-bold text-white shadow">DH</div>
+        <div>
+          <h1 class="font-bold text-base leading-tight">DukesHostelHub</h1>
+          <p class="text-[11px] text-slate-400">Verified Campus Housing</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="/manager" class="text-xs font-semibold px-3 py-2 rounded-full bg-[#1D1936] border border-[#2E2854] text-purple-300 hover:bg-[#262142]">+ List Hostel</a>
+        <button onclick="openAiModal()" class="brand-grad text-xs font-semibold px-3.5 py-2 rounded-full text-white shadow">AI Match</button>
+      </div>
+    </div>
+
+    <!-- School Filter -->
+    <div class="max-w-3xl mx-auto mt-3">
+      <select id="schoolFilter" onchange="filterHostels()" class="w-full input-dark rounded-xl px-3.5 py-2.5 text-sm outline-none">
+        <option value="All Schools">All Schools</option>
+        <optgroup label="Universities & Technical Universities">
+          <option value="SDD-UBIDS - Wa">SDD-UBIDS - Wa</option>
+          <option value="UDS - Tamale Campus">UDS - Tamale Campus</option>
+          <option value="UDS - Nyankpala Campus">UDS - Nyankpala Campus</option>
+          <option value="CKT-UTAS - Navrongo">CKT-UTAS - Navrongo</option>
+          <option value="Tamale Technical University (TaTU)">Tamale Technical University (TaTU)</option>
+          <option value="Bolgatanga Technical University (BTU)">Bolgatanga Technical University (BTU)</option>
+          <option value="Dr. Hilla Limann Technical University - Wa">Dr. Hilla Limann Technical University - Wa</option>
+        </optgroup>
+        <optgroup label="Nursing & Health Training Colleges">
+          <option value="Wa Nursing Training College">Wa Nursing Training College</option>
+          <option value="Jirapa Nurses Training College">Jirapa Nurses Training College</option>
+          <option value="Lawra Nursing Training College">Lawra Nursing Training College</option>
+          <option value="Nandom Midwifery Training College">Nandom Midwifery Training College</option>
+          <option value="Tamale Nursing & Midwifery Training College">Tamale Nursing & Midwifery Training College</option>
+          <option value="Tamale College of Health Sciences">Tamale College of Health Sciences</option>
+          <option value="Yendi College of Health Sciences">Yendi College of Health Sciences</option>
+          <option value="Kpembe Nursing & Midwifery Training College">Kpembe Nursing & Midwifery Training College</option>
+          <option value="Gushegu Midwifery Training College">Gushegu Midwifery Training College</option>
+          <option value="Bolgatanga Nursing Training College">Bolgatanga Nursing Training College</option>
+          <option value="Bolgatanga Midwifery Training College">Bolgatanga Midwifery Training College</option>
+          <option value="Bawku Nurses Training College">Bawku Nurses Training College</option>
+          <option value="Navrongo Community Health Nurses Training College">Navrongo Community Health Nurses Training College</option>
+          <option value="Zuarungu Nursing Training College">Zuarungu Nursing Training College</option>
+          <option value="Nalerigu College of Nursing & Midwifery">Nalerigu College of Nursing & Midwifery</option>
+          <option value="Damongo Nursing Training College">Damongo Nursing Training College</option>
+          <option value="Bole Nursing Training College">Bole Nursing Training College</option>
+        </optgroup>
+        <optgroup label="Colleges of Education (Teacher Training)">
+          <option value="NJA College of Education - Wa">NJA College of Education - Wa</option>
+          <option value="Tumu College of Education">Tumu College of Education</option>
+          <option value="McCoy College of Education - Nadowli">McCoy College of Education - Nadowli</option>
+          <option value="Tamale College of Education (TACE)">Tamale College of Education (TACE)</option>
+          <option value="Bagabaga College of Education - Tamale">Bagabaga College of Education - Tamale</option>
+          <option value="E.P. College of Education - Bimbilla">E.P. College of Education - Bimbilla</option>
+          <option value="St. Vincent College of Education - Yendi">St. Vincent College of Education - Yendi</option>
+          <option value="Gambaga College of Education">Gambaga College of Education</option>
+          <option value="Gbewaa College of Education - Pusiga">Gbewaa College of Education - Pusiga</option>
+          <option value="St. John Bosco's College of Education - Navrongo">St. John Bosco's College of Education - Navrongo</option>
+        </optgroup>
+      </select>
+    </div>
+  </header>
+
+  <main class="max-w-3xl mx-auto px-4 pt-4 space-y-5">
+    <!-- Live Status Bar -->
+    <div class="card-bg rounded-xl px-4 py-2.5 flex items-center justify-between text-xs">
+      <div class="flex items-center gap-2">
+        <span id="statusDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+        <span id="liveCount" class="font-medium text-slate-200">Live listings • Loading...</span>
+      </div>
+      <span id="connStatus" class="text-emerald-400 font-semibold">active</span>
+    </div>
+
+    <!-- Hero Banner -->
+    <section class="card-bg rounded-2xl p-6 space-y-4">
+      <span class="inline-block text-[11px] font-bold tracking-wider uppercase px-3 py-1 rounded-full bg-purple-950/80 border border-purple-700/50 text-purple-300">
+        GHANA STUDENT HOUSING NETWORK
+      </span>
+      <h2 class="text-3xl font-extrabold leading-tight">Find verified student hostels near your campus without stress.</h2>
+      <p class="text-sm text-slate-300 leading-relaxed">
+        Browse real hostel photos and videos, compare annual prices, and unlock verified caretaker contacts instantly after confirmation.
+      </p>
+      <div class="flex flex-wrap gap-2 pt-1">
+        <span class="text-xs px-3 py-1.5 rounded-full bg-[#1D1936] border border-[#2E2854] text-emerald-300">● Verified Hostel Badges</span>
+        <span class="text-xs px-3 py-1.5 rounded-full bg-[#1D1936] border border-[#2E2854] text-emerald-300">● Real Photos & Videos</span>
+        <span class="text-xs px-3 py-1.5 rounded-full bg-[#1D1936] border border-[#2E2854] text-emerald-300">● GH₵ 20 Booking Info Fee</span>
+        <span class="text-xs px-3 py-1.5 rounded-full bg-[#1D1936] border border-[#2E2854] text-emerald-300">● Instant Receipt & WhatsApp</span>
+      </div>
+    </section>
+
+    <!-- Verified Hostels Feed -->
+    <section id="hostelFeed" class="space-y-4"></section>
+
+    <!-- Support Footer -->
+    <section class="card-bg rounded-2xl p-5 space-y-3">
+      <h3 class="font-bold text-base">DUKESHOSTELHUB Support</h3>
+      <p class="text-xs text-slate-400">Need help with a listing, payment confirmation, or hostel inspection? Reach out directly.</p>
+      <div class="flex flex-wrap gap-2.5">
+        <a href="https://wa.me/233599584095" target="_blank" class="px-4 py-2 rounded-full bg-emerald-950 border border-emerald-700 text-emerald-300 text-xs font-semibold">WhatsApp: +233 59 958 4095</a>
+        <a href="tel:0509277428" class="px-4 py-2 rounded-full bg-[#1D1936] border border-[#2E2854] text-slate-200 text-xs font-semibold">Call: 050 927 7428</a>
+        <a href="/manager" class="px-4 py-2 rounded-full bg-purple-950 border border-purple-700 text-purple-300 text-xs font-semibold">Manager / Admin Portal</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- Floating WhatsApp Button -->
+  <a href="https://wa.me/233599584095" target="_blank" class="fixed bottom-5 right-5 z-30 bg-[#10B981] hover:bg-emerald-500 text-slate-950 font-bold text-sm px-5 py-3 rounded-full shadow-lg">
+    WhatsApp Support
+  </a>
+
+  <!-- Hostel Details & GH₵ 20 Paystack Modal -->
+  <div id="detailModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm overflow-y-auto p-4">
+    <div class="card-bg max-w-lg mx-auto my-6 rounded-2xl p-5 space-y-4">
+      <div class="flex justify-between items-start">
+        <div>
+          <span id="mCampus" class="text-xs font-bold uppercase text-purple-400"></span>
+          <h3 id="mName" class="text-xl font-bold mt-0.5"></h3>
+          <p id="mLandmark" class="text-xs text-slate-400 mt-0.5"></p>
+        </div>
+        <button onclick="closeDetailModal()" class="w-8 h-8 rounded-full bg-[#1D1936] text-slate-300 font-bold">✕</button>
+      </div>
+
+      <img id="mPhoto" src="" alt="Hostel" class="w-full aspect-video object-cover rounded-xl bg-[#1D1936]" />
+
+      <div class="flex items-center justify-between border-y border-[#262142] py-3">
+        <span class="text-xs text-slate-400">Annual Rate</span>
+        <span id="mPrice" class="text-xl font-extrabold text-white"></span>
+      </div>
+
+      <!-- Unlocked Receipt Area -->
+      <div id="unlockedBox" class="hidden rounded-xl bg-emerald-950/60 border border-emerald-600 p-4 space-y-2">
+        <p class="text-xs font-bold uppercase text-emerald-400">✓ Booking Info Unlocked</p>
+        <p id="uManager" class="text-sm font-bold text-white"></p>
+        <p id="uPhone" class="text-sm text-emerald-200"></p>
+        <p id="uReceipt" class="text-[11px] text-slate-300"></p>
+        <a id="uWaLink" href="#" target="_blank" class="block text-center mt-2 bg-emerald-500 text-slate-950 font-bold text-sm py-2.5 rounded-xl">
+          Chat Caretaker on WhatsApp
+        </a>
+      </div>
+
+      <!-- Paywall Area -->
+      <div id="paywallBox" class="rounded-xl bg-[#1D1936] border border-[#2E2854] p-4 space-y-3">
+        <h4 class="font-bold text-sm">Direct Caretaker Contact & Inspection</h4>
+        <p class="text-xs text-slate-300 leading-relaxed">
+          Confirm your booking inquiry to receive the caretaker's verified phone number, direct WhatsApp link, and an official confirmation receipt.
+        </p>
+        <ul class="text-xs text-emerald-300 space-y-1 bg-emerald-950/30 border border-emerald-800/40 rounded-lg p-3">
+          <li>✓ Direct manager line & WhatsApp</li>
+          <li>✓ Official payment confirmation receipt</li>
+          <li>✓ Support available if you need inspection help</li>
+        </ul>
+        <div>
+          <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Your Email (For Receipt)</label>
+          <input id="studentEmail" type="email" placeholder="you@example.com" class="w-full input-dark rounded-xl px-3.5 py-2.5 text-sm outline-none" />
+        </div>
+        <button onclick="payBookingFee()" class="w-full brand-grad py-3.5 rounded-xl font-bold text-sm text-white shadow">
+          Continue to Booking Info — GH₵ 20
+        </button>
+        <p class="text-[11px] text-center text-slate-400">One-time service fee • Instant access via MoMo or Card</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Smart Hostel Matcher Modal -->
+  <div id="aiModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm overflow-y-auto p-4">
+    <div class="card-bg max-w-lg mx-auto my-6 rounded-2xl p-5 space-y-4">
+      <div class="flex justify-between items-start">
+        <div>
+          <h3 class="text-xl font-bold">Smart Hostel Matcher</h3>
+          <p class="text-xs text-slate-400 mt-1">Tell us your school, budget, and what matters most. We'll rank the best matches from our verified listings.</p>
+        </div>
+        <button onclick="closeAiModal()" class="w-8 h-8 rounded-full bg-[#1D1936] text-slate-300 font-bold">✕</button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Your Campus</label>
+          <select id="aiCampus" class="w-full input-dark rounded-xl px-3.5 py-2.5 text-sm outline-none"></select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Max Budget (GH₵ / Year)</label>
+          <input id="aiBudget" type="number" value="4000" class="w-full input-dark rounded-xl px-3.5 py-2.5 text-sm outline-none" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Room Preference</label>
+          <select id="aiRoom" class="w-full input-dark rounded-xl px-3.5 py-2.5 text-sm outline-none">
+            <option value="Any Room Type">Any Room Type</option>
+            <option value="1-in-a-Room">1-in-a-Room</option>
+            <option value="2-in-a-Room">2-in-a-Room</option>
+            <option value="3-in-a-Room">3-in-a-Room</option>
+            <option value="4-in-a-Room">4-in-a-Room</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Priorities (Quiet, Water, Distance to Gate)</label>
+          <textarea id="aiPriorities" rows="2" placeholder="e.g., quiet study environment, 24/7 water, close to campus gate" class="w-full input-dark rounded-xl px-3.5 py-2.5 text-sm outline-none"></textarea>
+        </div>
+        <button id="aiBtn" onclick="runSmartMatch()" class="w-full brand-grad py-3.5 rounded-xl font-bold text-sm text-white shadow">
+          Find My Best Hostels
+        </button>
+      </div>
+
+      <div id="aiResults" class="hidden rounded-xl bg-[#1D1936] border border-[#2E2854] p-4 space-y-3"></div>
+    </div>
+  </div>
+
+  <script>
+    let allHostels = [];
+    let selectedHostel = null;
+    let paystackPublicKey = '';
+    const FALLBACK_IMG = 'https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=900&q=80';
+
+    async function init() {
+      document.getElementById('aiCampus').innerHTML = document.getElementById('schoolFilter').innerHTML;
+
+      try {
+        const cfgRes = await fetch('/api/config');
+        const cfg = await cfgRes.json();
+        paystackPublicKey = cfg.paystackPublicKey || '';
+
+        if (cfg.firebaseConfig && !firebase.apps.length) {
+          firebase.initializeApp(cfg.firebaseConfig);
+          try { firebase.analytics(); } catch (e) {}
+        }
+
+        const res = await fetch('/api/hostels');
+        const data = await res.json();
+        allHostels = data.hostels || [];
+        document.getElementById('liveCount').textContent = `Live listings • ${allHostels.length} verified`;
+        document.getElementById('connStatus').textContent = 'live';
+        renderHostels(allHostels);
+      } catch (e) {
+        document.getElementById('liveCount').textContent = 'Connecting to housing network...';
+        document.getElementById('connStatus').textContent = 'offline';
+      }
+    }
+
+    function filterHostels() {
+      const school = document.getElementById('schoolFilter').value;
+      const filtered = school === 'All Schools'
+        ? allHostels
+        : allHostels.filter(h => (h.institution || '').toLowerCase() === school.toLowerCase());
+      renderHostels(filtered);
+    }
+
+    function renderHostels(list) {
+      const feed = document.getElementById('hostelFeed');
+      if (list.length === 0) {
+        feed.innerHTML = `<div class="card-bg rounded-2xl p-6 text-center text-sm text-slate-400">No verified listings for this campus yet. Check back soon or use AI Match!</div>`;
+        return;
+      }
+
+      feed.innerHTML = list.map(h => {
+        const photo = (Array.isArray(h.photos) && h.photos[0]) ? h.photos[0] : FALLBACK_IMG;
+        const tags = [h.roomStructure, ...(h.amenities || [])].filter(Boolean).slice(0, 4);
+        return `
+          <article class="card-bg rounded-2xl overflow-hidden shadow">
+            <div class="relative">
+              <img src="${photo}" onerror="this.src='${FALLBACK_IMG}'" alt="${h.name}" class="w-full aspect-video object-cover bg-[#1D1936]" />
+              <span class="absolute top-3 left-3 text-xs font-bold px-3 py-1 rounded-full bg-emerald-950/90 border border-emerald-500 text-emerald-300">✓ Verified</span>
+              <span class="absolute top-3 right-3 text-xs font-semibold px-3 py-1 rounded-full bg-black/75 text-white">Available</span>
+            </div>
+            <div class="p-5 space-y-3">
+              <div>
+                <p class="text-xs font-bold uppercase text-purple-400">${h.institution || 'Campus Hostel'}</p>
+                <h3 class="text-xl font-extrabold text-white mt-0.5">${h.name}</h3>
+                <p class="text-xs text-slate-400 mt-0.5">${h.landmark || 'Near Campus'}</p>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                ${tags.map(t => `<span class="text-xs px-2.5 py-1 rounded-lg bg-[#1D1936] border border-[#2E2854] text-slate-200">${t}</span>`).join('')}
+              </div>
+              <div class="flex items-center justify-between pt-2 border-t border-[#262142]">
+                <div>
+                  <p class="text-xl font-extrabold text-white">GH₵ ${Number(h.price).toLocaleString()}</p>
+                  <p class="text-[11px] text-purple-300">per academic year</p>
+                </div>
+                <button onclick="openDetail('${h.id}')" class="px-4 py-2.5 rounded-xl bg-[#1D1936] hover:bg-[#262142] border border-[#2E2854] text-xs font-bold text-white">
+                  View Details
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function openDetail(id) {
+      selectedHostel = allHostels.find(h => h.id === id);
+      if (!selectedHostel) return;
+      document.getElementById('mCampus').textContent = selectedHostel.institution || '';
+      document.getElementById('mName').textContent = selectedHostel.name || '';
+      document.getElementById('mLandmark').textContent = selectedHostel.landmark || 'Near Campus';
+      document.getElementById('mPhoto').src = (selectedHostel.photos && selectedHostel.photos[0]) || FALLBACK_IMG;
+      document.getElementById('mPrice').textContent = `GH₵ ${Number(selectedHostel.price).toLocaleString()}`;
+      document.getElementById('unlockedBox').classList.add('hidden');
+      document.getElementById('paywallBox').classList.remove('hidden');
+      document.getElementById('detailModal').classList.remove('hidden');
+    }
+
+    function closeDetailModal() { document.getElementById('detailModal').classList.add('hidden'); }
+    function openAiModal() { document.getElementById('aiModal').classList.remove('hidden'); }
+    function closeAiModal() { document.getElementById('aiModal').classList.add('hidden'); }
+
+    function payBookingFee() {
+      const email = document.getElementById('studentEmail').value.trim();
+      if (!email || !email.includes('@')) {
+        alert('Please enter a valid email address for your receipt.');
+        return;
+      }
+      if (!paystackPublicKey) {
+        alert('Payment service is currently unavailable. Please contact WhatsApp Support.');
+        return;
+      }
+
+      const handler = PaystackPop.setup({
+        key: paystackPublicKey,
+        email,
+        amount: 2000,
+        currency: 'GHS',
+        ref: 'DHH_' + Date.now(),
+        callback: async function(response) {
+          const res = await fetch('/api/verify-payment', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              reference: response.reference,
+              hostelId: selectedHostel.id,
+              studentEmail: email
+            })
+          });
+          const data = await res.json();
+          if (data.success) {
+            const cleanNum = data.whatsapp.replace(/\D/g, '').replace(/^0/, '233');
+            document.getElementById('uManager').textContent = `Caretaker: ${data.managerName}`;
+            document.getElementById('uPhone').textContent = `Phone / WhatsApp: ${data.whatsapp}`;
+            document.getElementById('uReceipt').textContent = `Official Receipt ID: ${data.receiptId}`;
+            document.getElementById('uWaLink').href = `https://wa.me/${cleanNum}?text=${encodeURIComponent('Hello, I unlocked your contact on DukesHostelHub for ' + data.hostelName)}`;
+            document.getElementById('paywallBox').classList.add('hidden');
+            document.getElementById('unlockedBox').classList.remove('hidden');
+          } else {
+            alert(data.error || 'Payment verification failed. Please contact support.');
+          }
+        }
+      });
+      handler.openIframe();
+    }
+
+    async function runSmartMatch() {
+      const btn = document.getElementById('aiBtn');
+      const box = document.getElementById('aiResults');
+      const campus = document.getElementById('aiCampus').value;
+      const budget = Number(document.getElementById('aiBudget').value) || 4000;
+      const room = document.getElementById('aiRoom').value;
+      const priorities = document.getElementById('aiPriorities').value;
+
+      btn.textContent = 'Matching...';
+      btn.disabled = true;
+
+      try {
+        const res = await fetch('/api/ai-match', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ campus, maxBudget: budget, roomPreference: room, priorities })
+        });
+        const data = await res.json();
+        box.classList.remove('hidden');
+
+        if (!data.matches || data.matches.length === 0) {
+          box.innerHTML = `<p class="text-xs text-slate-300">${data.summary || 'No verified matches found within this budget.'}</p>`;
+        } else {
+          box.innerHTML = `
+            <p class="text-xs font-bold text-purple-300">${data.summary}</p>
+            <div class="space-y-2">
+              ${data.matches.map((m, idx) => `
+                <div class="p-3 rounded-xl bg-[#151226] border border-[#262142] flex items-center justify-between gap-2">
+                  <div>
+                    <p class="text-sm font-bold text-white">${idx + 1}. ${m.name}</p>
+                    <p class="text-xs text-emerald-300">GH₵ ${Number(m.price).toLocaleString()}/yr • ${m.roomStructure || ''}</p>
+                    <p class="text-[11px] text-slate-400 mt-0.5">${m.reason || ''}</p>
+                  </div>
+                  <button onclick="closeAiModal(); openDetail('${m.id}')" class="px-3 py-1.5 rounded-lg brand-grad text-xs font-bold text-white">View</button>
+                </div>
+              `).join('')}
+            </div>
+          `;
+        }
+      } catch (e) {
+        box.classList.remove('hidden');
+        box.innerHTML = `<p class="text-xs text-slate-300">Unable to load recommendations right now. Please try again shortly.</p>`;
+      } finally {
+        btn.textContent = 'Find My Best Hostels';
+        btn.disabled = false;
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
